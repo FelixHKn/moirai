@@ -123,20 +123,23 @@ find_nearest_reighbor <- function(sample_data){
 #Read in carbon thematic file for moirai. The below can be set to `AG` for above
 #ground vegetation, `BG` for below ground vegetation and `soil` for soil. It is recommended that the user run 
 #these one by one given the time it takes to generate the final rasters.  
-veg_type <- "soil"
+veg_type <- "AG"
 
 #This will print out diagnostics (.csv files) for the World (Global) and the Amazon basin
 print_diagnostics <- TRUE
 #This will generate maps for the World and the selected basin for the selected veg type
-print_plots <- TRUE
+print_plots <- FALSE
 
 #This is the current thematic map in moirai. Ensure the model has been run.
 Carbon_thematic <- raster("input_files/refveg_carbon_thematic.bil")
+names(Carbon_thematic) <- "refveg_carbon_thematic"
 Carbon_thematic_data <- as.data.frame(rasterToPoints(Carbon_thematic)) %>% 
   dplyr::filter(refveg_carbon_thematic != moirai_no_data_value)
 
 #Current carbon area
-Carbon_area <- as.data.frame(rasterToPoints(raster("input_files/refveg_area_carbon.bil"))) %>% 
+Carbon_area_raster <- raster("input_files/refveg_area_carbon.bil")
+names(Carbon_area_raster) <- "refveg_area_carbon"
+Carbon_area <- as.data.frame(rasterToPoints(Carbon_area_raster)) %>% 
   filter(refveg_area_carbon != moirai_no_data_value)
 
 #GLU mapping
@@ -153,7 +156,9 @@ for (i in states_of_carbon){
       
       
     
-      tmp_raster <- as.data.frame(rasterToPoints(raster(paste0("Carbon_rasters/",veg_type,"/",j,"_",veg_type,"_",i,".bil"))))
+      tmp_r <- raster(paste0("Carbon_rasters/",veg_type,"/",j,"_",veg_type,"_",i,".bil"))
+      names(tmp_r) <- paste0(j,"_",veg_type,"_",i)
+      tmp_raster <- as.data.frame(rasterToPoints(tmp_r))
       
       
       Carbon_thematic_data_joined %>% left_join(tmp_raster, by= c("x","y"))->Carbon_thematic_data_joined
